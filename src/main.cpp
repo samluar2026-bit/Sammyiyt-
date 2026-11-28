@@ -56,7 +56,7 @@ class $modify(SammyiyPlayLayer, PlayLayer) {
             return;
         }
 
-        auto nextScene = PlayLayer::scene(level, false);
+        auto nextScene = PlayLayer::scene(level, false, false);
         if (!nextScene) {
             Notification::create(
                 "Sammyiy: no se pudo crear la escena",
