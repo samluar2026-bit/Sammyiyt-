@@ -10,7 +10,12 @@ class $modify(SammyiyPlayLayer, PlayLayer) {
     void onEnter() {
         PlayLayer::onEnter();
 
-        // Cambia a otro nivel oficial cada 5 segundos.
+        Notification::create(
+            "Sammyiy activo: cambio en 5 segundos",
+            NotificationIcon::Info,
+            2.0f
+        )->show();
+
         this->schedule(
             schedule_selector(SammyiyPlayLayer::switchRandomLevel),
             5.0f
@@ -19,17 +24,20 @@ class $modify(SammyiyPlayLayer, PlayLayer) {
 
     void switchRandomLevel(float) {
         if (!m_level) {
+            Notification::create(
+                "Sammyiy: no se encontro el nivel actual",
+                NotificationIcon::Error,
+                3.0f
+            )->show();
             return;
         }
 
-        // Los niveles principales oficiales van del 1 al 22.
         static std::mt19937 generator(std::random_device{}());
         std::uniform_int_distribution<int> distribution(1, 22);
 
         int currentLevelID = m_level->m_levelID;
         int nextLevelID = distribution(generator);
 
-        // Evita volver a elegir el mismo nivel.
         while (nextLevelID == currentLevelID) {
             nextLevelID = distribution(generator);
         }
@@ -41,17 +49,17 @@ class $modify(SammyiyPlayLayer, PlayLayer) {
 
         if (!level) {
             Notification::create(
-                "Sammyiy: no se pudo cargar el nivel",
+                "Sammyiy: no se encontro el nivel oficial",
                 NotificationIcon::Error,
                 3.0f
             )->show();
             return;
         }
 
-        auto nextScene = PlayLayer::scene(level, false, false);
+        auto nextScene = PlayLayer::scene(level, false);
         if (!nextScene) {
             Notification::create(
-                "Sammyiy: no se pudo abrir el nivel",
+                "Sammyiy: no se pudo crear la escena",
                 NotificationIcon::Error,
                 3.0f
             )->show();
