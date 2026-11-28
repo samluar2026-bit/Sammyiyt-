@@ -1,0 +1,12 @@
+{
+  "geode": "4.0.0",
+  "gd": {
+    "win": "2.2091",
+    "android": "2.2091"
+  },
+  "id": "sammyiy",
+  "name": "Sammyiy",
+  "version": "1.0.0",
+  "developer": "Sammy",
+  "description": "Muestra un nivel aleatorio."
+}
