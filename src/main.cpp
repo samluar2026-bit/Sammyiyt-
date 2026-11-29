@@ -6,18 +6,28 @@
 
 using namespace geode::prelude;
 
+// Esta notificacion se muestra al cargar el mod, incluso antes de entrar
+// a un nivel. Sirve para distinguir un problema de carga de uno del hook.
+$on_mod(Loaded) {
+    log::info("Random Main Levels: mod cargado");
+    Notification::create(
+        "Random Main Levels: mod cargado",
+        NotificationIcon::Info,
+        3.0f
+    )->show();
+}
+
 class $modify(SammyiyPlayLayer, PlayLayer) {
     void onEnter() {
         PlayLayer::onEnter();
 
+        log::info("Random Main Levels: PlayLayer::onEnter detectado");
         Notification::create(
-            "Sammyiy activo: cambio en 5 segundos",
+            "Random Main Levels: nivel detectado",
             NotificationIcon::Info,
-            2.0f
+            3.0f
         )->show();
 
-        // Ejecutar una sola vez. El siguiente PlayLayer volverá a iniciar
-        // el temporizador después de cargar el siguiente nivel.
         this->scheduleOnce(
             schedule_selector(SammyiyPlayLayer::switchRandomLevel),
             5.0f
@@ -26,51 +36,68 @@ class $modify(SammyiyPlayLayer, PlayLayer) {
 
     void switchRandomLevel(float) {
         if (!m_level) {
+            log::error("Random Main Levels: no hay nivel activo");
             Notification::create(
-                "Sammyiy: no se encontro el nivel actual",
+                "Error: no se encontro el nivel actual",
                 NotificationIcon::Error,
                 3.0f
             )->show();
             return;
         }
 
+        // Los niveles principales de Geometry Dash usan los IDs 1 a 22.
         static std::mt19937 generator(std::random_device{}());
         std::uniform_int_distribution<int> distribution(1, 22);
 
         const int currentLevelID = m_level->m_levelID;
         int nextLevelID = distribution(generator);
 
-        // Evitar seleccionar el mismo nivel dos veces seguidas.
         if (currentLevelID >= 1 && currentLevelID <= 22) {
             while (nextLevelID == currentLevelID) {
                 nextLevelID = distribution(generator);
             }
         }
 
-        // Los niveles principales integrados se obtienen con LevelTools.
-        auto level = LevelTools::getLevel(nextLevelID, false);
-
-        if (!level) {
+        // LevelTools obtiene los niveles principales integrados de Geometry Dash.
+        auto nextLevel = LevelTools::getLevel(nextLevelID, false);
+        if (!nextLevel) {
+            log::error("Random Main Levels: LevelTools::getLevel({}) devolvio nullptr", nextLevelID);
             Notification::create(
-                "Sammyiy: LevelTools no encontro el nivel",
+                "Error: no se encontro el nivel elegido",
                 NotificationIcon::Error,
                 3.0f
             )->show();
             return;
         }
 
-        auto nextScene = PlayLayer::scene(level, false, false);
-        if (!nextScene) {
-            Notification::create(
-                "Sammyiy: no se pudo crear la escena",
-                NotificationIcon::Error,
-                3.0f
-            )->show();
-            return;
-        }
-
-        CCDirector::sharedDirector()->replaceScene(
-            CCTransitionFade::create(0.35f, nextScene)
+        log::info(
+            "Random Main Levels: cambiando del nivel {} al {}",
+            currentLevelID,
+            nextLevelID
         );
+
+        auto nextScene = PlayLayer::scene(nextLevel, false, false);
+        if (!nextScene) {
+            log::error("Random Main Levels: no se pudo crear la escena {}", nextLevelID);
+            Notification::create(
+                "Error: no se pudo crear el nivel",
+                NotificationIcon::Error,
+                3.0f
+            )->show();
+            return;
+        }
+
+        auto transition = CCTransitionFade::create(0.35f, nextScene);
+        if (!transition) {
+            log::error("Random Main Levels: no se pudo crear la transicion");
+            Notification::create(
+                "Error: no se pudo iniciar la transicion",
+                NotificationIcon::Error,
+                3.0f
+            )->show();
+            return;
+        }
+
+        CCDirector::sharedDirector()->replaceScene(transition);
     }
 };
