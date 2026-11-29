@@ -1,6 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
-#include <Geode/binding/GameLevelManager.hpp>
+#include <Geode/binding/LevelTools.hpp>
 #include <Geode/binding/GJGameLevel.hpp>
 #include <random>
 
@@ -16,7 +16,9 @@ class $modify(SammyiyPlayLayer, PlayLayer) {
             2.0f
         )->show();
 
-        this->schedule(
+        // Ejecutar una sola vez. El siguiente PlayLayer volverá a iniciar
+        // el temporizador después de cargar el siguiente nivel.
+        this->scheduleOnce(
             schedule_selector(SammyiyPlayLayer::switchRandomLevel),
             5.0f
         );
@@ -35,21 +37,22 @@ class $modify(SammyiyPlayLayer, PlayLayer) {
         static std::mt19937 generator(std::random_device{}());
         std::uniform_int_distribution<int> distribution(1, 22);
 
-        int currentLevelID = m_level->m_levelID;
+        const int currentLevelID = m_level->m_levelID;
         int nextLevelID = distribution(generator);
 
-        while (nextLevelID == currentLevelID) {
-            nextLevelID = distribution(generator);
+        // Evitar seleccionar el mismo nivel dos veces seguidas.
+        if (currentLevelID >= 1 && currentLevelID <= 22) {
+            while (nextLevelID == currentLevelID) {
+                nextLevelID = distribution(generator);
+            }
         }
 
-        auto level = GameLevelManager::sharedState()->getMainLevel(
-            nextLevelID,
-            false
-        );
+        // Los niveles principales integrados se obtienen con LevelTools.
+        auto level = LevelTools::getLevel(nextLevelID, false);
 
         if (!level) {
             Notification::create(
-                "Sammyiy: no se encontro el nivel oficial",
+                "Sammyiy: LevelTools no encontro el nivel",
                 NotificationIcon::Error,
                 3.0f
             )->show();
