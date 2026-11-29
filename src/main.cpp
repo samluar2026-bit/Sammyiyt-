@@ -1,6 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
-#include <Geode/binding/GameLevelManager.hpp>
+#include <Geode/binding/LevelTools.hpp>
 #include <Geode/binding/GJGameLevel.hpp>
 #include <random>
 
@@ -45,17 +45,6 @@ class $modify(SammyiyPlayLayer, PlayLayer) {
             return;
         }
 
-        auto manager = GameLevelManager::get();
-        if (!manager) {
-            log::error("Random Main Levels: GameLevelManager no disponible");
-            Notification::create(
-                "Error: gestor de niveles no disponible",
-                NotificationIcon::Error,
-                3.0f
-            )->show();
-            return;
-        }
-
         // Los niveles principales de Geometry Dash usan los IDs 1 a 22.
         static std::mt19937 generator(std::random_device{}());
         std::uniform_int_distribution<int> distribution(1, 22);
@@ -69,9 +58,10 @@ class $modify(SammyiyPlayLayer, PlayLayer) {
             }
         }
 
-        auto nextLevel = manager->getMainLevel(nextLevelID, false);
+        // LevelTools obtiene los niveles principales integrados de Geometry Dash.
+        auto nextLevel = LevelTools::getLevel(nextLevelID, false);
         if (!nextLevel) {
-            log::error("Random Main Levels: getMainLevel({}) devolvio nullptr", nextLevelID);
+            log::error("Random Main Levels: LevelTools::getLevel({}) devolvio nullptr", nextLevelID);
             Notification::create(
                 "Error: no se encontro el nivel elegido",
                 NotificationIcon::Error,
