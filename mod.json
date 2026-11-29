@@ -5,8 +5,8 @@
     "android": "2.2081"
   },
   "id": "sammyiy",
-  "name": "Sammyiy",
-  "version": "v1.0.2",
+  "name": "Random Main Levels",
+  "version": "v1.0.3",
   "developer": "Sammy",
   "description": "Cambia automaticamente a otro nivel principal aleatorio cada 5 segundos."
 }
